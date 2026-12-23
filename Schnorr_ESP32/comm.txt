@@ -1,0 +1,14 @@
+﻿Na każdą płytkę wgrywamy ten sam program. Niczego nie ustawiamy osobno. Płytka sama losuje dane, a dla grupy 3-osobowej używa danych z artykułu.
+
+Pomiar
+  t      sprawdzenie obliczeń. Musi być: SPRAWDZENIE: OK
+  1      próba: jedno powtórzenie wszystkich grup. Zapisz łączny czas z ostatniego wiersza.
+  100    pełny pomiar, trwa około 100 razy dłużej niż próba
+
+Na końcu płytka wypisuje mediany (do artykułu).
+
+Mierzone:
+  Praca jednego urządzenia w grupach 3, 4, 8, 15, 16, 23 i 42, te same etapy co na PC.
+  Dane pozostałych członków płytka przygotowuje sama, poza pomiarem.
+  Radio jest wyłączone: to czas samych obliczeń, bez przesyłania danych między płytkami.
+  Dokładność zegara: 0,001 ms.
