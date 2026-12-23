@@ -14,7 +14,7 @@ Autorzy: Tomasz Krokosz [0000-0003-1518-5848], Jarogniew Rykowski [0000-0001-794
 1. Ustaw dane w `Schnorr_arkusz.xlsx` i zapisz plik.
 2. Uruchom `schnorr_symulator.exe` i naciśnij Enter.
 
-Po zmianie kodu uruchom `zbuduj.bat` (Visual Studio z obsługą C++). Szczegóły: [CZYTAJ_TO.txt](Schnorr_symulator/CZYTAJ_TO.txt).
+Po zmianie kodu uruchom `zbuduj.bat` (Visual Studio z obsługą C++). Szczegóły: [comm.txt](Schnorr_symulator/comm.txt).
 
 ## ESP32
 

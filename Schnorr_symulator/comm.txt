@@ -1,0 +1,18 @@
+﻿Dane i ustawienia są w jednym pliku: Schnorr_arkusz.xlsx. Zmień co trzeba, zapisz (Ctrl+S) i uruchom schnorr_symulator.exe.
+Program sam wczyta arkusz, policzy to samo i porówna wyniki.
+
+Pomiar
+  Enter  wczytanie arkusza i obliczenia. Musi być: Zgodność z arkuszem TAK
+  t      pomiar czasów. Domyślnie grupy z artykułu, po 100 powtórzeń.
+  n      koniec bez pomiaru
+
+Grupy (2-50 członków) i liczbę powtórzeń (10-10000) zmieniamy w zakładce Pomiar.
+Na końcu program zapisuje mediany, wykresy i wszystkie pomiary w folderze wyniki.
+
+Mierzone:
+  Praca jednego urządzenia w grupach 3, 4, 8, 15, 16, 23 i 42, te same etapy co na ESP32.
+  Dane pozostałych członków program przygotowuje sam, poza pomiarem.
+  To czas samych obliczeń na urządzeniu, bez przesyłania danych między urządzeniami.
+  Czasy w milisekundach, 8 miejsc po przecinku.
+
+Po zmianie kodu (schnorr_symulator.cpp) uruchom zbuduj.bat. Potrzebne jest np. Visual Studio z C++.
