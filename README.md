@@ -8,6 +8,7 @@ Autorzy: Tomasz Krokosz [0000-0003-1518-5848], Jarogniew Rykowski [0000-0001-794
 |---|---|
 | [Schnorr_symulator](Schnorr_symulator) | Program konsolowy w C++ na Windows. Czyta dane i ustawienia z `Schnorr_arkusz.xlsx`, pokazuje obliczenia i mierzy czasy na krzywej Ed25519. |
 | [Schnorr_ESP32](Schnorr_ESP32) | Program na ESP32-S3 (Arduino IDE). Mierzy na płytce te same etapy co program na PC. |
+| [Schnorr_przyklad_v2.xlsx](Schnorr_przyklad_v2.xlsx) | Arkusz do samodzielnych obliczeń w Excelu, bez programu: przykład z artykułu, dane losowe albo własne, z objaśnieniem krok po kroku. |
 
 ## Program konsolowy
 
