@@ -42,9 +42,10 @@ static String liczba(double v) { String s(v, 3); s.replace('.', ','); return s; 
 static const int OKNO = 10;                                                  // mediany co 10 powtórzeń
 static float kol[5][OKNO], wszystkie[5][POWTORZEN]; static int wKol, wWsz, bledow;
 static float mediana(float* v, int n) { std::sort(v, v + n); return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; }
-template <int M> static String mediany(float (&k)[5][M], int n) {
-    return "instalacja " + liczba(mediana(k[0], n)) + ", autoryzacja " + liczba(mediana(k[1], n)) + ", weryfikator " + liczba(mediana(k[2], n))
-         + ", instalacja z komunikacja " + liczba(mediana(k[3], n)) + ", autoryzacja z komunikacja " + liczba(mediana(k[4], n)) + "; bledow: " + String(bledow);
+static char ramka[4096];
+template <int M> static void pokaz(float (&k)[5][M], int n, int od, int doo, bool koniec) {
+    double m[5]; for (int i = 0; i < 5; i++) m[i] = mediana(k[i], n);
+    podsumowanie(ramka, sizeof ramka, w.numer() + 1, od, doo, m, bledow, koniec); Serial.print(ramka); Serial.println();
 }
 
 void setup() {
@@ -80,9 +81,9 @@ void loop() {
         if (w.runda == 0) Serial.println(String("# dowod (R, s): ") + w.dowod);
         else { for (int i = 0; i < 5; i++) { kol[i][wKol] = (float)v[i]; wszystkie[i][wWsz] = (float)v[i]; } wKol++; wWsz++; }   // pierwsze powtórzenie obejmuje czekanie na start płytek
         if ((w.runda + 1) % OKNO == 0) {                                    // mediany z powtórzeń 2-10, 11-20, ...
-            Serial.println("# mediany z powtorzen " + String(w.runda < OKNO ? 2 : (int)w.runda - OKNO + 2) + "-" + String(w.runda + 1) + " [ms]: " + mediany(kol, wKol)); wKol = 0;
+            pokaz(kol, wKol, w.runda < OKNO ? 2 : (int)w.runda - OKNO + 2, (int)w.runda + 1, false); wKol = 0;
         }
-        if (w.skonczony()) Serial.println("# KONIEC po " + String(POWTORZEN) + " powtorzeniach. MEDIANY z powtorzen 2-" + String(POWTORZEN) + " [ms]: " + mediany(wszystkie, wWsz) + ". Ponowny pomiar: RST na wszystkich trzech plytkach.");
+        if (w.skonczony()) { pokaz(wszystkie, wWsz, 2, POWTORZEN, true); Serial.println("     Ponowny pomiar: RST na wszystkich trzech płytkach."); }
     }
     delay(1);
 }

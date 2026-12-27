@@ -38,6 +38,8 @@ static double mediana(std::vector<double> v) { std::sort(v.begin(), v.end()); si
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
+    DWORD tryb = 0; HANDLE ekran = GetStdHandle(STD_OUTPUT_HANDLE);                // kolory tylko w oknie, nie w pliku
+    bool kolory = GetConsoleMode(ekran, &tryb) && SetConsoleMode(ekran, tryb | 0x0004 /* ENABLE_VIRTUAL_TERMINAL_PROCESSING */);
     WSADATA wd; WSAStartup(MAKEWORD(2, 2), &wd);
     gniazdo = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     for (mojPort = PORT0; mojPort < PORT0 + NW; mojPort++) {
@@ -56,7 +58,12 @@ int main() {
     printf("# okno na porcie %d, czekam na pozostałe dwa okna...\n", mojPort);
 
     bool naglowek = false, koniec = false; std::vector<double> kol[5], wszystkie[5]; int bledow = 0;
-    static const char* NAZWY = "instalacja %s, autoryzacja %s, weryfikator %s, instalacja z komunikacją %s, autoryzacja z komunikacją %s; błędów: %d\n";
+    char ramka[4096];
+    auto pokaz = [&](std::vector<double>* k, int od, int doo, bool kon) {
+        double m[5]; for (int i = 0; i < 5; i++) m[i] = mediana(k[i]);
+        podsumowanie(ramka, sizeof ramka, w.numer() + 1, od, doo, m, bledow, kon);
+        printf("%s%s%s", kolory ? (kon ? "\x1b[1;32m" : "\x1b[36m") : "", ramka, kolory ? "\x1b[0m" : "");
+    };
     for (;;) {
         fd_set fs; FD_ZERO(&fs); FD_SET(gniazdo, &fs); timeval tv = { 0, 1000 }; select(0, &fs, nullptr, nullptr, &tv);
         u8 buf[256]; int n;
@@ -76,13 +83,12 @@ int main() {
             printf("U%d;%u;%s;%s;%s;%s;%s;%s;%s\n", w.numer() + 1, w.runda + 1, b[0], b[1], b[2], b[3], b[4], w.akcept && w.werOk ? "tak" : "NIE", w.zgodny ? "tak" : "NIE");
             if (w.runda == 0) printf("# dowód (R, s): %s\n", w.dowod);
             if ((w.runda + 1) % 10 == 0) {                                        // mediany z powtórzeń 2-10, 11-20, ...
-                char m[5][32]; for (int i = 0; i < 5; i++) { liczba(m[i], mediana(kol[i])); kol[i].clear(); }
-                printf("# mediany z powtórzeń %u-%u [ms]: ", w.runda < 10 ? 2 : w.runda - 8, w.runda + 1); printf(NAZWY, m[0], m[1], m[2], m[3], m[4], bledow);
+                pokaz(kol, w.runda < 10 ? 2 : (int)w.runda - 8, (int)w.runda + 1, false); for (int i = 0; i < 5; i++) kol[i].clear();
+                if (!w.skonczony()) printf("\n");
             }
             if (w.skonczony()) {
-                char m[5][32]; for (int i = 0; i < 5; i++) liczba(m[i], mediana(wszystkie[i]));
-                printf("# KONIEC po %d powtórzeniach. MEDIANY z powtórzeń 2-%d [ms]: ", POWTORZEN, POWTORZEN); printf(NAZWY, m[0], m[1], m[2], m[3], m[4], bledow);
-                printf("# Naciśnij Enter, aby zamknąć okno.\n"); koniec = true;
+                pokaz(wszystkie, 2, POWTORZEN, true);
+                printf("\n     Naciśnij Enter, aby zamknąć okno.\n"); koniec = true;
             }
             fflush(stdout);
         }

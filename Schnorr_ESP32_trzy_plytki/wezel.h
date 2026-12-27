@@ -3,6 +3,7 @@
 // wysyłania i przekazuje odebrane pakiety. Dzięki temu ten sam kod można sprawdzić na PC.
 #pragma once
 #include "schnorr.h"
+#include <stdio.h>
 
 typedef Sc S_;
 static const int NW = 3;                                                        // liczba urządzeń w grupie
@@ -25,6 +26,41 @@ struct Pakiet { u8 znak[2]; u8 typ, od; u32 runda; u8 dane[192]; };
 #pragma pack(pop)
 static int dlugosc(int typ) { return 8 + (typ == M_HELLO ? 6 : typ == M_INST ? 192 : typ == M_R1 ? 96 : 32); }
 // INST: odciski A0..A2 (3 x 32 B) i wartości P(ID) dla U1..U3 (3 x 32 B); R1: N, D, E; R2: odpowiedź s
+
+// ---------------------------------------------------------------- podsumowanie w ramce (to samo na PC i na ESP32)
+// v: mediany [ms] w kolejności: instalacja, autoryzacja, weryfikator, instalacja z komunikacją, autoryzacja z komunikacją
+static const int SZER = 41;
+static int znaki(const char* s) { int n = 0; for (; *s; s++) if (((u8)*s & 0xC0) != 0x80) n++; return n; }   // litery, nie bajty (UTF-8)
+static void dopisz(char*& o, char* e, const char* s, int razy = 1) { while (razy-- > 0) for (const char* p = s; *p && o < e - 1; p++) *o++ = *p; *o = 0; }
+static void wiersz(char*& o, char* e, const char* bok, const char* txt) {
+    dopisz(o, e, "   "); dopisz(o, e, bok); dopisz(o, e, "  "); dopisz(o, e, txt); dopisz(o, e, " ", SZER - znaki(txt)); dopisz(o, e, "  "); dopisz(o, e, bok); dopisz(o, e, "\n");
+}
+static void kreska(char*& o, char* e, const char* l, const char* c, const char* r, const char* tytul = nullptr) {
+    dopisz(o, e, "   "); dopisz(o, e, l); int zost = SZER + 4;
+    if (tytul) { dopisz(o, e, c); dopisz(o, e, " "); dopisz(o, e, tytul); dopisz(o, e, " "); zost -= znaki(tytul) + 3; }
+    dopisz(o, e, c, zost); dopisz(o, e, r); dopisz(o, e, "\n");
+}
+static void podsumowanie(char* out, size_t cap, int u, int od, int doo, const double v[5], int bledow, bool koniec) {
+    static const char* NAZWA[5] = { "instalacja", "autoryzacja", "weryfikator zewnętrzny", "instalacja z komunikacją", "autoryzacja z komunikacją" };
+    char* o = out; char* e = out + cap; char t[96]; *o = 0;
+    const char* bok = koniec ? "║" : "│";
+    dopisz(o, e, "\n");
+    if (koniec) {
+        kreska(o, e, "╔", "═", "╗");
+        snprintf(t, sizeof t, "U%d · KONIEC po %d powtórzeniach", u, doo); wiersz(o, e, bok, t);
+        snprintf(t, sizeof t, "mediany z powtórzeń %d-%d", od, doo); wiersz(o, e, bok, t);
+        kreska(o, e, "╟", "─", "╢");
+    } else {
+        snprintf(t, sizeof t, "U%d · mediany z powtórzeń %d-%d", u, od, doo); kreska(o, e, "┌", "─", "┐", t);
+    }
+    for (int i = 0; i < 6; i++) {
+        const char* nazwa = i < 5 ? NAZWA[i] : "błędów";
+        if (i < 5) { snprintf(t, sizeof t, "%8.3f ms", v[i]); for (char* p = t; *p; p++) if (*p == '.') *p = ','; }
+        else snprintf(t, sizeof t, "%8d%s", bledow, bledow ? "  ← !" : "");
+        char w[160]; char* q = w; char* k = w + sizeof w; dopisz(q, k, nazwa); dopisz(q, k, " ", 28 - znaki(nazwa)); dopisz(q, k, t); wiersz(o, e, bok, w);
+    }
+    if (koniec) kreska(o, e, "╚", "═", "╝"); else kreska(o, e, "└", "─", "┘");
+}
 
 struct Wezel {
     enum { START, CZEKA_INST, CZEKA_R1, CZEKA_R2, PRZERWA, KONIEC };          // w KONIEC urządzenie dalej odsyła ostatnie wiadomości, żeby pozostałe mogły skończyć
