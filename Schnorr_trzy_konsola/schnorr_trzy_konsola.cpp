@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <bcrypt.h>
 #include <stdio.h>
+#include <conio.h>
 #include <vector>
 #include <algorithm>
 #pragma comment(lib, "ws2_32.lib")
@@ -54,12 +55,14 @@ int main() {
     w.begin(mac); w.wyslij = wyslij;
     printf("# okno na porcie %d, czekam na pozostałe dwa okna...\n", mojPort);
 
-    bool naglowek = false; std::vector<double> kol[5]; int bledow = 0;
+    bool naglowek = false, koniec = false; std::vector<double> kol[5], wszystkie[5]; int bledow = 0;
+    static const char* NAZWY = "instalacja %s, autoryzacja %s, weryfikator %s, instalacja z komunikacją %s, autoryzacja z komunikacją %s; błędów: %d\n";
     for (;;) {
         fd_set fs; FD_ZERO(&fs); FD_SET(gniazdo, &fs); timeval tv = { 0, 1000 }; select(0, &fs, nullptr, nullptr, &tv);
         u8 buf[256]; int n;
         while ((n = recv(gniazdo, (char*)buf, sizeof buf, 0)) > 0) w.odbierz(buf, n);
-        w.krok();
+        w.krok();                                                         // także po końcu: pozostałe okna mogą jeszcze czekać na nasze wiadomości
+        if (koniec && _kbhit() && _getch() == '\r') break;
         if (w.numer() >= 0 && !naglowek) {
             naglowek = true;
             printf("# jestem U%d (ID = %d), dane z przykładu w artykule\n", w.numer() + 1, w.numer() + 1);
@@ -68,13 +71,18 @@ int main() {
         if (w.wynikGotowy) {
             w.wynikGotowy = false;
             double v[5] = { w.tInstObl, w.tAutObl, w.tWer, w.tInstKom, w.tAutKom }; char b[5][32];
-            for (int i = 0; i < 5; i++) { liczba(b[i], v[i]); if (w.runda > 0) kol[i].push_back(v[i]); }      // pierwsze powtórzenie obejmuje czekanie na start okien
+            for (int i = 0; i < 5; i++) { liczba(b[i], v[i]); if (w.runda > 0) { kol[i].push_back(v[i]); wszystkie[i].push_back(v[i]); } }   // pierwsze powtórzenie obejmuje czekanie na start okien
             bool ok = w.poprawne(); if (!ok) bledow++;
             printf("U%d;%u;%s;%s;%s;%s;%s;%s;%s\n", w.numer() + 1, w.runda + 1, b[0], b[1], b[2], b[3], b[4], w.akcept && w.werOk ? "tak" : "NIE", w.zgodny ? "tak" : "NIE");
             if (w.runda == 0) printf("# dowód (R, s): %s\n", w.dowod);
-            if ((w.runda + 1) % 100 == 0) {                                       // mediany z powtórzeń 2-100, 101-200, ...
+            if ((w.runda + 1) % 10 == 0) {                                        // mediany z powtórzeń 2-10, 11-20, ...
                 char m[5][32]; for (int i = 0; i < 5; i++) { liczba(m[i], mediana(kol[i])); kol[i].clear(); }
-                printf("# MEDIANY [ms]: instalacja %s, autoryzacja %s, weryfikator %s, instalacja z komunikacją %s, autoryzacja z komunikacją %s; błędów: %d\n", m[0], m[1], m[2], m[3], m[4], bledow);
+                printf("# mediany z powtórzeń %u-%u [ms]: ", w.runda < 10 ? 2 : w.runda - 8, w.runda + 1); printf(NAZWY, m[0], m[1], m[2], m[3], m[4], bledow);
+            }
+            if (w.skonczony()) {
+                char m[5][32]; for (int i = 0; i < 5; i++) liczba(m[i], mediana(wszystkie[i]));
+                printf("# KONIEC po %d powtórzeniach. MEDIANY z powtórzeń 2-%d [ms]: ", POWTORZEN, POWTORZEN); printf(NAZWY, m[0], m[1], m[2], m[3], m[4], bledow);
+                printf("# Naciśnij Enter, aby zamknąć okno.\n"); koniec = true;
             }
             fflush(stdout);
         }

@@ -39,9 +39,13 @@ static void odbior(const uint8_t* mac, const uint8_t* d, int len) { dodaj(d, len
 #endif
 
 static String liczba(double v) { String s(v, 3); s.replace('.', ','); return s; }
-static const int OKNO = 100;
-static float kol[5][OKNO]; static int wKol, bledow;
+static const int OKNO = 10;                                                  // mediany co 10 powtórzeń
+static float kol[5][OKNO], wszystkie[5][POWTORZEN]; static int wKol, wWsz, bledow;
 static float mediana(float* v, int n) { std::sort(v, v + n); return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; }
+template <int M> static String mediany(float (&k)[5][M], int n) {
+    return "instalacja " + liczba(mediana(k[0], n)) + ", autoryzacja " + liczba(mediana(k[1], n)) + ", weryfikator " + liczba(mediana(k[2], n))
+         + ", instalacja z komunikacja " + liczba(mediana(k[3], n)) + ", autoryzacja z komunikacja " + liczba(mediana(k[4], n)) + "; bledow: " + String(bledow);
+}
 
 void setup() {
     Serial.begin(115200); setCpuFrequencyMhz(240); delay(1500);
@@ -59,7 +63,7 @@ void setup() {
 void loop() {
     static bool naglowek = false; Odebrany o;
     while (xQueueReceive(kolejka, &o, 0) == pdTRUE) w.odbierz(o.b, o.len);
-    w.krok();
+    w.krok();                                                           // także po końcu: pozostałe płytki mogą jeszcze czekać na nasze wiadomości
     if (w.numer() >= 0 && !naglowek) {
         naglowek = true;
         Serial.printf("# jestem U%d (ID = %d), dane z przykladu w artykule\n", w.numer() + 1, w.numer() + 1);
@@ -74,12 +78,11 @@ void loop() {
         s += String(";") + (w.akcept && w.werOk ? "tak" : "NIE") + ";" + (w.zgodny ? "tak" : "NIE");
         Serial.println(s);
         if (w.runda == 0) Serial.println(String("# dowod (R, s): ") + w.dowod);
-        else { for (int i = 0; i < 5; i++) kol[i][wKol] = (float)v[i]; wKol++; }   // pierwsze powtórzenie obejmuje czekanie na start płytek
-        if (wKol == OKNO) {
-            String m = "# MEDIANY [ms]: instalacja " + liczba(mediana(kol[0], OKNO)) + ", autoryzacja " + liczba(mediana(kol[1], OKNO)) + ", weryfikator " + liczba(mediana(kol[2], OKNO))
-                     + ", instalacja z komunikacja " + liczba(mediana(kol[3], OKNO)) + ", autoryzacja z komunikacja " + liczba(mediana(kol[4], OKNO)) + "; bledow: " + String(bledow);
-            Serial.println(m); wKol = 0;
+        else { for (int i = 0; i < 5; i++) { kol[i][wKol] = (float)v[i]; wszystkie[i][wWsz] = (float)v[i]; } wKol++; wWsz++; }   // pierwsze powtórzenie obejmuje czekanie na start płytek
+        if ((w.runda + 1) % OKNO == 0) {                                    // mediany z powtórzeń 2-10, 11-20, ...
+            Serial.println("# mediany z powtorzen " + String(w.runda < OKNO ? 2 : (int)w.runda - OKNO + 2) + "-" + String(w.runda + 1) + " [ms]: " + mediany(kol, wKol)); wKol = 0;
         }
+        if (w.skonczony()) Serial.println("# KONIEC po " + String(POWTORZEN) + " powtorzeniach. MEDIANY z powtorzen 2-" + String(POWTORZEN) + " [ms]: " + mediany(wszystkie, wWsz) + ". Ponowny pomiar: RST na wszystkich trzech plytkach.");
     }
     delay(1);
 }

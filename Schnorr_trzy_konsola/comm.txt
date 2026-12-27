@@ -6,7 +6,8 @@ Uruchomienie
   Po zamknięciu jednego okna zamknij wszystkie i uruchom je ponownie.
 
 Wynik
-  jak na ESP32: wiersz na powtórzenie, mediany co 100 powtórzeń, zgodność dowodu z artykułem.
+  wiersz na powtórzenie, mediany co 10 powtórzeń, zgodność dowodu z artykułem.
+  Po 100 powtórzeniach KONIEC i mediany z całego pomiaru; okno zamyka Enter.
   Czasy obliczeń są tu wyższe niż w Schnorr_symulator, bo ten kod używa 32-bitowej arytmetyki z ESP32.
   Czasy do artykułu bierz z Schnorr_symulator (PC) i Schnorr_ESP32 / Schnorr_ESP32_trzy_plytki (płytki).
 

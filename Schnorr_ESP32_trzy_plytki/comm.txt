@@ -12,7 +12,8 @@ Działanie
 
 Wynik (każda płytka w swoim monitorze)
   jeden wiersz na powtórzenie: czasy obliczeń, czasy z komunikacją, akceptacja, zgodność dowodu z artykułem;
-  co 100 powtórzeń mediany. Pierwsze powtórzenie obejmuje czekanie na pozostałe płytki i nie wchodzi do median.
+  co 10 powtórzeń mediany, po 100 powtórzeniach KONIEC i mediany z całego pomiaru.
+  Pierwsze powtórzenie obejmuje czekanie na pozostałe płytki i nie wchodzi do median. Ponowny pomiar: RST na wszystkich płytkach.
   Płytka nie musi być podłączona do komputera, żeby brać udział; podłączona pokazuje swoje wyniki.
 
 Uwagi

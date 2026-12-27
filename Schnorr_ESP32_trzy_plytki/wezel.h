@@ -14,6 +14,9 @@ static const char* WZORZEC = "843b55021404e79ee2911599b7b6a26cd2ff3a3fda12c716d1
 #ifndef PRZERWA_MS
 #define PRZERWA_MS 500                                                          // odstęp między kolejnymi powtórzeniami
 #endif
+#ifndef POWTORZEN
+#define POWTORZEN 100                                                           // po tylu powtórzeniach program kończy pracę
+#endif
 #define POWTARZAJ_MS 25                                                         // ponowne wysłanie, gdy pakiet zginie
 
 enum { M_HELLO = 0, M_INST = 1, M_R1 = 2, M_R2 = 3 };
@@ -24,7 +27,7 @@ static int dlugosc(int typ) { return 8 + (typ == M_HELLO ? 6 : typ == M_INST ? 1
 // INST: odciski A0..A2 (3 x 32 B) i wartości P(ID) dla U1..U3 (3 x 32 B); R1: N, D, E; R2: odpowiedź s
 
 struct Wezel {
-    enum { START, CZEKA_INST, CZEKA_R1, CZEKA_R2, PRZERWA };
+    enum { START, CZEKA_INST, CZEKA_R1, CZEKA_R2, PRZERWA, KONIEC };          // w KONIEC urządzenie dalej odsyła ostatnie wiadomości, żeby pozostałe mogły skończyć
     EdGroup g; void (*wyslij)(const void* d, int len);
     u8 mac[NW][6]; int znanych, ja; u64 id[NW];
     u32 runda; int faza; double doKiedy, ostHello, ostPowt;
@@ -72,6 +75,7 @@ struct Wezel {
         }
     }
     int numer() const { return ja; }
+    bool skonczony() const { return faza == KONIEC; }
 private:
     u8 mojMac[6];
     void ustalKolejnosc() {                                                 // wszystkie płytki sortują adresy MAC tak samo
@@ -157,7 +161,7 @@ private:
         c.lap();                                                            // weryfikator zewnętrzny: dowód (R, s), opis sesji, klucze C
         { Pt rr, cs = C[0]; bool dobre = g.dec(r, rr); for (int i = 1; i < NW; i++) cs = g.mul(cs, C[i]); S_ ch = hash("e", r, g.enc(cs), m); werOk = dobre && g.eq(g.pow(g.gen(), sum), g.mul(rr, g.pow(cs, ch))); }
         tWer = c.lap();
-        wynikGotowy = true; faza = PRZERWA; doKiedy = nowMs() + PRZERWA_MS;
+        wynikGotowy = true; faza = runda + 1 >= POWTORZEN ? KONIEC : PRZERWA; doKiedy = nowMs() + PRZERWA_MS;
     }
 public:
     bool poprawne() const { return instOk && akcept && zgodny && werOk && pInst == (u32)(2 * NW * NW - NW) && pAut == (u32)(3 * NW + 2); }
