@@ -1,0 +1,14 @@
+﻿Trzy urządzenia jako trzy okna konsoli na jednym komputerze. Ten sam kod urządzenia co na ESP32 (wezel.h).
+
+Uruchomienie
+  Uruchom schnorr_trzy_konsola.exe trzy razy. Okna znajdą się same przez UDP na 127.0.0.1 (porty 47001-47003).
+  Okno na porcie 47001 jest U1, 47002 - U2, 47003 - U3. Zamknięcie programu: Ctrl+C albo zamknięcie okna.
+  Po zamknięciu jednego okna zamknij wszystkie i uruchom je ponownie.
+
+Wynik
+  jak na ESP32: wiersz na powtórzenie, mediany co 100 powtórzeń, zgodność dowodu z artykułem.
+  Czasy obliczeń są tu wyższe niż w Schnorr_symulator, bo ten kod używa 32-bitowej arytmetyki z ESP32.
+  Czasy do artykułu bierz z Schnorr_symulator (PC) i Schnorr_ESP32 / Schnorr_ESP32_trzy_plytki (płytki).
+
+Budowanie po zmianie kodu: zbuduj.bat (Visual Studio z obsługą C++).
+Test z gubieniem pakietów: kompilacja z /DUTRATA=30 (30% pakietów ginie).

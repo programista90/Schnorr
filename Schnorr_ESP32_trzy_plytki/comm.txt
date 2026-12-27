@@ -1,0 +1,22 @@
+﻿Trzy płytki ESP32 wykonują razem protokół z przykładu w artykule i wymieniają wiadomości przez radio (ESP-NOW).
+
+Wgrywanie
+  Ten sam program na każdą z trzech płytek. Niczego nie ustawiamy osobno.
+  Arduino IDE: płytka "ESP32S3 Dev Module" (albo inna ESP32), USB CDC On Boot: Enabled, monitor 115200.
+
+Działanie
+  Po włączeniu płytki szukają się nawzajem. Kolejność adresów MAC decyduje, która jest U1, U2 i U3 (ID = 1, 2, 3).
+  Potem w pętli, co pół sekundy: instalacja (wartości dla innych, sprawdzenie (3), udział x, klucze (5)),
+  autoryzacja (runda 1: N, D, E; runda 2: odpowiedź s; sprawdzenie (8)), dowód (R, s) i weryfikator zewnętrzny (9).
+  Dane: N, k, l i współczynniki wielomianów z artykułu, więc dowód za każdym razem jest ten sam co w artykule.
+
+Wynik (każda płytka w swoim monitorze)
+  jeden wiersz na powtórzenie: czasy obliczeń, czasy z komunikacją, akceptacja, zgodność dowodu z artykułem;
+  co 100 powtórzeń mediany. Pierwsze powtórzenie obejmuje czekanie na pozostałe płytki i nie wchodzi do median.
+  Płytka nie musi być podłączona do komputera, żeby brać udział; podłączona pokazuje swoje wyniki.
+
+Uwagi
+  Po resecie jednej płytki zresetuj wszystkie trzy.
+  Zgubione pakiety są wysyłane ponownie co 25 ms.
+  Wartości dla innych urządzeń idą jawnie, bo dane są z artykułu. To program do pomiarów i nauki.
+  Ten sam kod urządzenia (wezel.h) działa w programie Schnorr_trzy_konsola na PC.
