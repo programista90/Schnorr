@@ -1,6 +1,6 @@
 // Protokół grupowej autoryzacji Schnorra: obliczenia na krzywej Ed25519 dla układów 32-bitowych (ESP32).
 // Te same wzory i ta sama kolejność działań co w programie schnorr_symulator na PC. Bez zewnętrznych bibliotek.
-// Do pomiarów i nauki, nie do ochrony prawdziwych danych.
+
 #pragma once
 #ifdef __GNUC__
 #pragma GCC optimize("O2")
